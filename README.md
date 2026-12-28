@@ -1,18 +1,71 @@
-# SquidRun
+# Squid Run
 
-To start your Phoenix server:
+**Squid Run** is a colorful, browser-based arcade survival game built with **Elixir**, **Phoenix LiveView**, Tailwind CSS, custom animated SVG artwork, and the browser **Web Speech API**.
 
-* Run `mix setup` to install and setup dependencies
-* Start Phoenix endpoint with `mix phx.server` or inside IEx with `iex -S mix phx.server`
+Keep **Squiddy** alive by balancing three actions (**Run**, **Eat**, and **Sleep**) before energy drains to `0%`. Each browser tab runs its own isolated, supervised `GenServer` (`SquidRun.GameServer`) under `SquidRun.GameSupervisor`, driving real-time energy updates, scoring, and synchronized spoken audio cues.
 
-Now you can visit [`localhost:4000`](http://localhost:4000) from your browser.
+## How to Play
 
-Ready to run in production? Please [check our deployment guides](https://phoenix.hexdocs.pm/deployment.html).
+Your goal is to keep Squiddy's energy above `0%` for as long as possible and accumulate the highest score.
 
-## Learn more
+- If you do nothing (**Idle**), Squiddy's energy slowly decreases (`-4` energy/s, `+10` pts/s).
+- Click **Run** to earn bonus points faster while burning energy.
+- Click **Eat** or **Sleep** to refill Squiddy's energy (capped at `100%`).
+- When energy reaches `0%`, the game ends, audio mutes automatically, and the **Game Over** screen shows your total survival time and score. Click **Play Again** to reset and start a new round.
 
-* Official website: https://www.phoenixframework.org/
-* Guides: https://phoenix.hexdocs.pm/overview.html
-* Docs: https://phoenix.hexdocs.pm
-* Forum: https://elixirforum.com/c/phoenix-forum
-* Source: https://github.com/phoenixframework/phoenix
+### Controls & Mechanics
+
+| Action | Energy / sec | Score / sec | Audio Behavior |
+| :--- | :---: | :---: | :--- |
+| **Idle** (starting state) | `-4` | `+10` | Muted |
+| **Run** | `-10` | `+25` | Loops: *"Squiddy is on the run, Squiddy is on the run, Squiddy is on the run"* |
+| **Eat** | `+8` (max `100`) | `+10` | Loops: *"Squiddy is going to eat, Squiddy is going to eat, Squiddy is going to eat"* |
+| **Sleep** | `+12` (max `100`) | `+10` | Immediately mutes all audio |
+
+*Note on audio:* Modern browsers may require a user click before allowing speech synthesis. Clicking **Run** or **Eat** starts the looping voice cue, and switching buttons immediately cancels the previous phrase so audio never overlaps. Clicking **Sleep** cuts playback to silence right away.
+
+## Running Locally
+
+### Prerequisites
+
+- **Elixir** (`~> 1.17`) and **Erlang/OTP**
+
+### Setup & Start
+
+1. Install dependencies and build assets:
+
+   ```bash
+   mix setup
+   ```
+
+2. Start the Phoenix server:
+
+   ```bash
+   mix phx.server
+   ```
+
+   You can also start it inside IEx with `iex -S mix phx.server`.
+
+3. Open [http://localhost:4000](http://localhost:4000) in your browser and play!
+
+## Running Tests
+
+Run the ExUnit and LiveView test suite with:
+
+```bash
+mix test
+```
+
+## Project Structure
+
+- `lib/squid_run/game_server.ex` — Supervised per-session `GenServer` managing mode transitions, energy decay/recovery, survival score, monotonic audio tokens, and subscriber cleanup.
+- `lib/squid_run_web/live/squid_live.ex` — LiveView interface rendering the animated SVG Squiddy, reactive ocean reef scenes, live HUD, controls, and Game Over overlay.
+- `assets/js/hooks/squid_audio.js` — Client-side Phoenix LiveView hook controlling the Web Speech API loop and instant mute cancellation.
+- `assets/css/app.css` — Tailwind CSS styles and keyframe animations for Squiddy, bubbles, speed streaks, snacks, and floating `Z` particles.
+- `test/` — Unit tests for `GameServer`, LiveView interaction tests for `SquidLive`, and controller tests.
+
+## Learn More About Phoenix
+
+- Official website: https://www.phoenixframework.org/
+- Guides: https://phoenix.hexdocs.pm/overview.html
+- Docs: https://phoenix.hexdocs.pm
