@@ -29,6 +29,7 @@ third_party/
 .agent
 .agents
 .gemini
+AGENTS.md
 
 # Mnesia database files
 Mnesia.*/
@@ -52,6 +53,7 @@ __pycache__/
 
 # Phoenix & LiveView
 /assets/node_modules/
+npm-debug.log
 /priv/static/assets/
 /priv/static/cache_manifest.json
 /config/*.secret.exs
